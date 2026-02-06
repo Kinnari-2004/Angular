@@ -1,0 +1,135 @@
+<!-- src/app/components/student-card/student-card.component.html -->
+
+<div class="student-card" [ngClass]="getPerformanceClass()">
+  <div class="card-header">
+    <div class="student-info" *ngIf="!isEditing">
+      <h3>{{ student.name }}</h3>
+      <p class="email">{{ student.email }}</p>
+      <p class="enrollment-date">
+        Enrolled: {{ student.enrollmentDate | date: 'MMM dd, yyyy' }}
+      </p>
+    </div>
+
+    <div class="edit-form" *ngIf="isEditing">
+      <input
+        type="text"
+        [(ngModel)]="editedName"
+        placeholder="Student Name"
+        class="edit-input"
+      />
+      <input
+        type="email"
+        [(ngModel)]="editedEmail"
+        placeholder="Email"
+        class="edit-input"
+      />
+    </div>
+
+    <div class="card-actions">
+      <button
+        *ngIf="!isEditing"
+        class="btn-icon btn-edit"
+        (click)="startEdit()"
+        title="Edit Student"
+      >
+        ✏️
+      </button>
+      <button
+        *ngIf="!isEditing"
+        class="btn-icon btn-delete"
+        (click)="onDelete()"
+        title="Delete Student"
+      >
+        🗑️
+      </button>
+      <button
+        *ngIf="isEditing"
+        class="btn-icon btn-save"
+        (click)="saveEdit()"
+        title="Save Changes"
+      >
+        ✅
+      </button>
+      <button
+        *ngIf="isEditing"
+        class="btn-icon btn-cancel"
+        (click)="cancelEdit()"
+        title="Cancel"
+      >
+        ❌
+      </button>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <div class="performance-summary">
+      <div class="metric">
+        <span class="label">Average</span>
+        <span class="value" [appGradeColor]="average">
+          {{ average | number: '1.2-2' }}%
+        </span>
+      </div>
+      <div class="metric">
+        <span class="label">Letter Grade</span>
+        <span class="value letter-badge" [ngClass]="'grade-' + letterGrade">
+          {{ letterGrade }}
+        </span>
+      </div>
+      <div class="metric">
+        <span class="label">GPA</span>
+        <span class="value">
+          {{ student.grades | gpaCalculator | number: '1.2-2' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="progress-bar-container">
+      <div
+        class="progress-bar"
+        [ngStyle]="{ 'width': average + '%' }"
+        [ngClass]="getPerformanceClass()"
+      ></div>
+    </div>
+
+    <button class="btn-toggle-grades" (click)="toggleGrades()">
+      {{ showGrades ? '▼ Hide Grades' : '▶ Show Grades' }}
+      ({{ student.grades.length }})
+    </button>
+
+    <div class="grades-list" *ngIf="showGrades">
+      <div *ngIf="student.grades.length === 0" class="no-grades">
+        No grades recorded yet
+      </div>
+
+      <div
+        *ngFor="let grade of student.grades; trackBy: trackByGradeId"
+        class="grade-item"
+      >
+        <div class="grade-info">
+          <div class="grade-header">
+            <span class="grade-icon">{{ getGradeIcon(grade.score) }}</span>
+            <strong>{{ grade.subject }}</strong>
+          </div>
+          <div class="grade-details">
+            <span [appGradeColor]="grade.score" class="grade-score">
+              {{ grade.score }}
+            </span>
+            <span class="grade-letter">
+              ({{ grade.score | letterGrade }})
+            </span>
+            <span class="grade-date">
+              {{ grade.date | date: 'MMM dd, yyyy' }}
+            </span>
+          </div>
+        </div>
+        <button
+          class="btn-delete-grade"
+          (click)="onDeleteGrade(grade.id)"
+          title="Delete Grade"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

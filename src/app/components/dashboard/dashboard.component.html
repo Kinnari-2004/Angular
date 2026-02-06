@@ -1,0 +1,55 @@
+<div class="dashboard-container">
+  <header class="top-nav">
+    <h2 class="app-title">🎓 Grade Tracker</h2>
+
+    <nav class="nav-menu">
+      <button [class.active]="activeSection === 'students'"
+              (click)="setActiveSection('students')">Students</button>
+
+      <button [class.active]="activeSection === 'student-card'"
+              (click)="setActiveSection('student-card')">Student Cards</button>
+
+      <button [class.active]="activeSection === 'add-student'"
+              (click)="setActiveSection('add-student')">Add Student</button>
+
+      <button [class.active]="activeSection === 'add-grade'"
+              (click)="setActiveSection('add-grade')">Add Grade</button>
+
+      <button [class.active]="activeSection === 'statistics'"
+              (click)="setActiveSection('statistics')">Statistics</button>
+    </nav>
+  </header>
+  <main class="main-content">
+
+    <div class="top-bar">
+      <h3>{{ activeSection | titlecase }}</h3>
+    </div>
+
+    <div class="content-wrapper">
+      <ng-container [ngSwitch]="activeSection">
+
+        <app-student-list *ngSwitchCase="'students'"></app-student-list>
+
+        <div *ngSwitchCase="'student-card'">
+          <p *ngIf="studentService.students.length === 0">
+            No students available
+          </p>
+
+          <div class="student-card-container">
+            <app-student-card
+              *ngFor="let student of studentService.students; trackBy: trackByStudentId"
+              [student]="student"
+              (deleteStudent)="deleteStudent($event)">
+            </app-student-card>
+          </div>
+        </div>
+
+        <app-add-student *ngSwitchCase="'add-student'"></app-add-student>
+        <app-grade-form *ngSwitchCase="'add-grade'"></app-grade-form>
+        <app-stats *ngSwitchCase="'statistics'"></app-stats>
+
+      </ng-container>
+    </div>
+
+  </main>
+</div>

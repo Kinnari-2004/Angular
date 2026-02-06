@@ -1,0 +1,136 @@
+<!-- src/app/components/stats/stats.component.html -->
+
+<div class="stats-container">
+  <div class="header">
+    <h1>Class Statistics</h1>
+    <p class="subtitle">Overview of student performance</p>
+  </div>
+
+  <div *ngIf="totalStudents === 0" class="no-data">
+    <div class="empty-state">
+      <span class="icon">📊</span>
+      <h3>No Data Available</h3>
+      <p>Add students and grades to see statistics</p>
+    </div>
+  </div>
+
+  <div *ngIf="totalStudents > 0" class="stats-grid">
+
+    <!-- Overview Cards -->
+    <div class="stats-card">
+      <div class="card-icon">👥</div>
+      <div class="card-content">
+        <h3>Total Students</h3>
+        <p class="stat-value">{{ totalStudents }}</p>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <div class="card-icon">📈</div>
+      <div class="card-content">
+        <h3>Class Average</h3>
+        <<span [appGradeColor]="classAverage">
+          {{ classAverage | number:'1.2-2' }}%
+          </span>
+
+          <span class="performance-label">
+            {{ gradeCalculator.getPerformanceCategory(classAverage) }}
+          </span>
+
+      </div>
+    </div>
+
+    <div class="stats-card" *ngIf="highestPerformer">
+      <div class="card-icon">🏆</div>
+      <div class="card-content">
+        <h3>Top Performer</h3>
+        <p class="stat-name">{{ highestPerformer.name }}</p>
+        <p class="stat-value" [appGradeColor]="getHighestPerformerAverage()">
+          {{ getHighestPerformerAverage() | number: '1.2-2' }}%
+        </p>
+      </div>
+    </div>
+
+    <div class="stats-card" *ngIf="lowestPerformer">
+      <div class="card-icon">📉</div>
+      <div class="card-content">
+        <h3>Needs Support</h3>
+        <p class="stat-name">{{ lowestPerformer.name }}</p>
+        <p class="stat-value" [appGradeColor]="getLowestPerformerAverage()">
+          {{ getLowestPerformerAverage() | number: '1.2-2' }}%
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grade Distribution -->
+  <div class="section" *ngIf="totalStudents > 0">
+    <h2>Grade Distribution</h2>
+    <div class="distribution-grid">
+      <div class="distribution-card" *ngFor="let grade of gradeKeys">
+        <div class="grade-label" [ngClass]="'grade-' + grade">
+          Grade {{ grade }}
+        </div>
+        <div class="grade-count">
+          {{ gradeDistribution[grade] }}
+          <span class="grade-students">
+            {{ gradeDistribution[grade] === 1 ? 'student' : 'students' }}
+          </span>
+        </div>
+        <div class="grade-bar-container">
+          <div class="grade-bar" [ngClass]="'grade-' + grade" [style.width.%]="getGradeDistributionPercentage(grade)">
+          </div>
+        </div>
+        <div class="grade-percentage">
+          {{ getGradeDistributionPercentage(grade) | number: '1.0-0' }}%
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subject Averages -->
+  <div class="section" *ngIf="subjectAverages.length > 0">
+    <h2>Subject Performance</h2>
+    <div class="subject-list">
+      <div class="subject-item" *ngFor="let subj of subjectAverages">
+        <div class="subject-info">
+          <span class="subject-name">{{ subj.subject }}</span>
+          <span class="subject-avg" [appGradeColor]="subj.average">
+            {{ subj.average | number: '1.2-2' }}%
+          </span>
+        </div>
+        <div class="subject-bar-container">
+          <div class="subject-bar" [style.width.%]="subj.average"
+            [style.background-color]="subj.average >= 80 ? '#10b981' : (subj.average >= 70 ? '#f59e0b' : '#ef4444')">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students at Risk -->
+  <div class="section risk-section" *ngIf="studentsAtRisk.length > 0">
+    <h2>⚠️ Students at Risk (Average &lt; 70%)</h2>
+    <div class="risk-grid">
+      <div class="risk-card" *ngFor="let student of studentsAtRisk">
+        <div class="risk-header">
+          <h4>{{ student.name }}</h4>
+          <span class="risk-badge" [appGradeColor]="getStudentAverage(student)">
+            {{ getStudentAverage(student) | number: '1.2-2' }}%
+          </span>
+        </div>
+        <p class="risk-email">{{ student.email }}</p>
+        <p class="risk-info">
+          {{ student.grades.length }}
+          {{ student.grades.length === 1 ? 'grade' : 'grades' }} recorded
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" *ngIf="totalStudents > 0 && studentsAtRisk.length === 0">
+    <div class="success-message">
+      ✅ All students are performing well! No students at risk.
+    </div>
+  </div>
+</div>
